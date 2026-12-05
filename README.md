@@ -1,7 +1,7 @@
 # pdf-merger
 
 * **Author:** Danish Singh
-* **Python Version: 3.15
+* **Python Version**: 3.15
 * **Core Library:** pypdf
 
 A fast, local CLI tool built with Python and `pypdf` to merge and slice PDFs directly from the terminal.
@@ -29,7 +29,7 @@ To clone the repository and run tests locally:
 ```bash
 git clone https://github.com/IMatted/pdf-merger.git
 cd pdf-merger
-uv sync
+t
 ```
 
 Once synced, run the CLI with `uv run merge` or execute the test suite with `uv run pytest`.
@@ -92,6 +92,6 @@ merge "Lecture Notes.pdf:[1-3]" "Assignment 4.pdf:[1-2]" -o "Combined Notes.pdf"
 | `-h`, `--help` | Show help message and exit | — |
 
 
-# AI Disclaimer
+### AI Disclaimer
 
 Generative AI was used in this project to develop unittests for source code.
