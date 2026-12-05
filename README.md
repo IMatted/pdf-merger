@@ -29,7 +29,6 @@ To clone the repository and run tests locally:
 ```bash
 git clone https://github.com/IMatted/pdf-merger.git
 cd pdf-merger
-t
 ```
 
 Once synced, run the CLI with `uv run merge` or execute the test suite with `uv run pytest`.
