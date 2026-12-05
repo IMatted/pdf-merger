@@ -3,6 +3,8 @@ import re
 import sys
 from pathlib import Path
 
+from pdf_merger.merger import merge_pdfs
+
 SPEC_PATTERN = re.compile(r"^(?P<path>.+):\[(?P<start>\d+)-(?P<end>\d+)\]$")
 
 def parse_file_range(value: str) -> tuple[Path, int, int]:
@@ -52,6 +54,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Overwrite the output file if it already exists"
     )
+
+    return parser
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
