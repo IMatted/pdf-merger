@@ -4,42 +4,55 @@ from pypdf import PdfReader, PdfWriter
 
 
 def resolve_output_path(output: Path, force: bool = False) -> Path:
-    """Return output path, auto-incrementing to stem_n.pdf unless force=True."""
+    """Return `output` if `force` is True or path is free; otherwise auto-increment."""
     if force or not output.exists():
         return output
 
     counter = 1
     while True:
-        canidate = output.with_name(f"{output.stem}_{counter}{output.suffix}")
-        if not canidate.exists():
-            return canidate
+        candidate = output.with_name(f"{output.stem}_{counter}{output.suffix}")
+        if not candidate.exists():
+            return candidate
         counter += 1
 
+
 def merge_pdfs(
-        specs: list[tuple[Path, int | None, int | None]],
-        output: Path = Path("merged.pdf"),
-        force: bool = False
+    specs: list[tuple[Path, int | None, int | None]],
+    output: Path = Path("merged.pdf"),
+    force: bool = False,
 ) -> Path:
-    """Merge PDFs according to (path, start, end) 1-indexed inclusive specs."""
+    """Merge PDFs (and optional 1-based inclusive page ranges) into `output`."""
+    if not specs:
+        raise ValueError("At least one input PDF must be provided.")
+
     writer = PdfWriter()
 
-    for filepath, start, end in specs:
-        if not filepath.exists():
-            raise FileNotFoundError(f"File Not Found '{filepath}'")
+    for file_path, start, end in specs:
+        if not file_path.exists():
+            raise FileNotFoundError(f"Input file not found: {file_path}")
+        if not file_path.is_file():
+            raise ValueError(f"Input path is not a file: {file_path}")
 
-        reader = PdfReader(filepath)
+        reader = PdfReader(file_path)
         total_pages = len(reader.pages)
 
-        if start is None or end is None:
-            for page in reader.pages:
-                writer.add_page(page)
-        else:
+        if start is not None and end is not None:
+            if start < 1:
+                raise ValueError(f"Start page must be >= 1, got {start} for '{file_path}'")
+            if start > end:
+                raise ValueError(
+                    f"Start page ({start}) cannot be greater than end page ({end}) for '{file_path}'"
+                )
             if end > total_pages:
                 raise ValueError(
-                    f"Range [{start}-{end}] exceeds page count ({total_pages}) for '{filepath}'"
+                    f"End page ({end}) exceeds total pages ({total_pages}) in '{file_path}'"
                 )
-            for page_idx in range(start - 1, end):
-                writer.add_page(reader.pages[page_idx])
+            page_indices = range(start - 1, end)
+        else:
+            page_indices = range(total_pages)
+
+        for idx in page_indices:
+            writer.add_page(reader.pages[idx])
 
     final_output = resolve_output_path(output, force=force)
     final_output.parent.mkdir(parents=True, exist_ok=True)

@@ -5,26 +5,30 @@ from pathlib import Path
 
 from pdf_merger.merger import merge_pdfs
 
-SPEC_PATTERN = re.compile(r"^(?P<path>.+):\[(?P<start>\d+)-(?P<end>\d+)\]$")
+SPEC_PATTERN = re.compile(r"^(?P<path>[^:]+?)(?::\[(?P<start>\d+)-(?P<end>\d+)\])?$")
 
-def parse_file_range(value: str) -> tuple[Path, int, int]:
-    """Parse 'filename:[int1-int2]' into (Path, start, end)."""
+def parse_file_range(value: str) -> tuple[Path, int | None, int | None]:
+    """Parse 'filename' or 'filename:[int1-int2]' into (Path, start, end)."""
     match = SPEC_PATTERN.match(value)
     if not match:
         raise argparse.ArgumentTypeError(
-            f"'{value}' much match format 'filename:[start-end]'"
+            f"'{value}' must match format 'filename' or 'filename:[start-end]'"
         )
 
-    filepath = Path(match.group("path"))
-    start = int(match.group("start"))
-    end = int(match.group("end"))
+    file_path = Path(match.group("path"))
+    start_str = match.group("start")
+    end_str = match.group("end")
 
+    if start_str is None or end_str is None:
+        return file_path, None, None
+
+    start, end = int(start_str), int(end_str)
     if start < 1 or start > end:
         raise argparse.ArgumentTypeError(
-            f"Invalid range: [{start}-{end}] for '{filepath}': must be >= 1 and <= end"
+            f"Invalid page range [{start}-{end}] in '{value}': start must be >= 1 and <= end."
         )
 
-    return filepath, start, end 
+    return file_path, start, end
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
